@@ -10,11 +10,13 @@ Pace Studio AI prende ispirazione dalla struttura dei creative workspace moderni
 - Studi: Create Video, Image Studio, Edit Studio, Swap Studio, Anime Studio, In This Town, Explainer Studio, Marketing Studio, Upscale, Dubbing, Text to Speech, Translate/Lip-sync, Captions e import URL.
 - Composer per immagine/video/audio con modello, formato, qualità, durata e file di riferimento.
 - Libreria e progetti locali, profilo e navigazione mobile.
+- Pace AI Engine con gateway Netlify server-side, OpenAI come provider iniziale e supporto a endpoint compatibili OpenAI.
+- Miglioramento prompt AI collegato al gateway Pace (richiede configurazione API server-side).
 - Netlify Functions come livello server per collegare provider senza esporre chiavi nel browser.
 - Roadmap YouTube Studio: collegamento canale Google, preparazione metadati e pubblicazione con upload riprendibile (integrazione ancora da configurare).
 
 ## Stato reale delle funzioni
-La UI e le anteprime sono presenti. Le anteprime video sono contenuti dimostrativi pubblici, non generazioni Pace. La generazione AI reale, gli account, i crediti, l'archiviazione cloud, la pubblicazione YouTube, il feed dinamico e le funzioni avanzate richiedono provider/API, credenziali server e database. La pubblicazione YouTube è specificata in `docs/YOUTUBE_PUBLISHING.md`, ma non è ancora operativa. Il backend risponde esplicitamente con provider non configurato: non simula file generati.
+La UI e le anteprime sono presenti. Le anteprime video sono contenuti dimostrativi pubblici, non generazioni Pace. Il miglioramento prompt può usare Pace AI Engine quando un provider API è configurato in Netlify. La generazione reale di immagini/video/audio, gli account, i crediti, l'archiviazione cloud, la pubblicazione YouTube, il feed dinamico e le funzioni avanzate richiedono ancora provider/API, credenziali server e database. La pubblicazione YouTube è specificata in `docs/YOUTUBE_PUBLISHING.md`, ma non è ancora operativa. Il backend risponde esplicitamente con provider non configurato: non simula file generati.
 
 ## Stack e deploy
 - React 18, TypeScript, Vite.
