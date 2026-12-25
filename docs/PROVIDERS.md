@@ -29,3 +29,7 @@ These are integration candidates, not active integrations. No provider is enable
 - Enforce per-user quotas, request-size limits, timeouts and idempotency.
 - Validate uploads and use signed URLs for private assets.
 - Keep provider-specific payloads behind adapters.
+
+## Video publishing
+
+YouTube publishing is a separate integration from video generation. Follow `docs/YOUTUBE_PUBLISHING.md` for OAuth, token storage, resumable uploads, metadata, explicit publication confirmation and operational requirements. A generated asset must exist in controlled storage before it can be sent to YouTube.
