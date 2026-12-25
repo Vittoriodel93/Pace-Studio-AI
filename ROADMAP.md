@@ -1,33 +1,29 @@
-# Pace Studio AI roadmap
+# Pace Studio AI — roadmap
 
-## Phase 1 — Web foundation
-- [x] Responsive creative workspace shell
-- [x] Image, video and audio modes
-- [x] Prompt and generation settings UI
-- [x] Model catalogue and provider-neutral job shape
-- [x] Local project/job history
-- [x] Netlify build and health-function foundation
-- [ ] Verify first Netlify production deployment
+## Workspace web
+- [x] Shell responsive e navigazione Home / Explore / Create / Library / Profile
+- [x] Catalogo multi-studio ispirato ai workflow creator
+- [x] Gallery Explore con anteprime video e immagini
+- [x] Composer per immagini, video e audio
+- [x] Selezione modello, aspect ratio, qualità, durata e upload reference UI
+- [x] Progetti e richieste salvati localmente
+- [x] Netlify Functions proxy foundation
 
-## Phase 2 — Real generation
-- [ ] Select first image provider and implement server adapter
-- [ ] Add video provider adapter and asynchronous job polling
-- [ ] Upload/reference image handling
-- [ ] Secure media storage and project persistence
-- [ ] Error handling, retries and cancellation
+## Backend e generazione reale — da completare
+- [ ] Scegliere e collegare provider immagini (API key Netlify)
+- [ ] Scegliere e collegare provider video con job asincroni e polling
+- [ ] Collegare provider audio, TTS, dubbing, trascrizione e lip-sync
+- [ ] Upload sicuro di file e riferimenti con limiti MIME/dimensione
+- [ ] Autenticazione Supabase e profili utente
+- [ ] Database progetti, generazioni, asset e stato dei job
+- [ ] Storage cloud per immagini, video e audio
+- [ ] Crediti, preventivo costo prima della generazione, ledger e limiti
+- [ ] Retry, annullamento, timeout, moderazione e gestione errori
+- [ ] Pagina impostazioni, account, privacy e gestione API
+- [ ] Feed Explore dinamico, template duplicabili e condivisione progetti
 
-## Phase 3 — Accounts and commercial controls
-- [ ] Supabase authentication and database schema
-- [ ] User workspaces and asset library
-- [ ] Credit ledger, cost estimates and usage limits
-- [ ] Admin dashboard and provider health
+## Regola di prodotto
+Non mostrare mai una generazione come completata se il provider non ha restituito un asset reale. Non esporre chiavi API nel frontend. Ogni azione che può consumare crediti deve mostrare il costo e richiedere conferma.
 
-## Phase 4 — Creative workflows
-- [ ] Storyboard and multi-scene video builder
-- [ ] Character/style reference consistency
-- [ ] Voice, dubbing, subtitles and lip-sync adapters
-- [ ] Upscaling and post-processing
-- [ ] Workflow templates and shareable projects
-
-## Current limitation
-The initial UI does not fabricate generated media. Until a provider adapter and server-side credentials are configured, generation actions explain that the service is not yet connected.
+## Stato
+L'interfaccia è una base visuale funzionante. I provider esterni e i servizi account/cloud non sono ancora configurati; la funzione server restituisce un errore esplicito finché non viene collegato un adapter reale.
