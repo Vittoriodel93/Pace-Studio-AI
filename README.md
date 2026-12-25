@@ -1,36 +1,27 @@
 # Pace Studio AI
 
-**Creative AI workspace for image, video, audio and cinematic production.**
+**Creative workspace by Pace — immagini, video, audio e strumenti AI in un'unica web app.**
 
-Pace Studio AI is an independent Pace product inspired by the multi-model creative-workspace approach: one interface, multiple generation engines, reusable projects, queued jobs and a media library.
+Pace Studio AI prende ispirazione dalla struttura dei creative workspace moderni (strumenti specializzati, feed Explore, progetti e libreria), con identità grafica Pace e navigazione Home / Esplora / Crea / Libreria / Profilo.
 
-## Current release: foundation
-- Responsive dark creative-studio interface.
-- Image, video and audio workspaces.
-- Prompt composer, aspect ratio, quality and duration controls.
-- Model catalogue with capability/provider labels.
-- Local project and job history (browser storage).
-- Provider-neutral API contract and Netlify Functions proxy foundation.
-- Honest demo state: generation is not simulated; connect a provider to execute real jobs.
+## Interfaccia disponibile
+- Home creativa con strumenti, anteprime video e immagini.
+- Explore con catalogo di studi e gallery media.
+- Studi: Create Video, Image Studio, Edit Studio, Swap Studio, Anime Studio, In This Town, Explainer Studio, Marketing Studio, Upscale, Dubbing, Text to Speech, Translate/Lip-sync, Captions e import URL.
+- Composer per immagine/video/audio con modello, formato, qualità, durata e file di riferimento.
+- Libreria e progetti locali, profilo e navigazione mobile.
+- Netlify Functions come livello server per collegare provider senza esporre chiavi nel browser.
 
-## Stack
+## Stato reale delle funzioni
+La UI e le anteprime sono presenti. Le anteprime video sono contenuti dimostrativi pubblici, non generazioni Pace. La generazione AI reale, gli account, i crediti, l'archiviazione cloud, il feed dinamico e le funzioni avanzate richiedono provider/API, credenziali server e database. Il backend risponde esplicitamente con provider non configurato: non simula file generati.
+
+## Stack e deploy
 - React 18, TypeScript, Vite.
-- Netlify hosting and Functions.
-- Optional Supabase for authentication, database and storage.
-- Provider adapters are server-side only. Never expose API keys in VITE_* variables.
+- Netlify hosting + Netlify Functions.
+- Supabase consigliato per Auth, database e Storage.
+- Provider adapters server-side only. Non mettere segreti in variabili `VITE_*`.
 
-## Run locally
-```bash
-npm install
-npm run dev
-npm run build
-```
+Netlify: build `npm run build`, publish `dist`, functions `netlify/functions`.
 
-## Configuration
-Copy .env.example to .env. Configure provider secrets in Netlify site environment variables, not in client-side code. See docs/PROVIDERS.md.
-
-## Deployment
-Build command: npm run build; publish directory: dist; Functions directory: netlify/functions.
-
-## Roadmap
-See ROADMAP.md. Authentication, durable cloud projects, provider billing/credits and real generation adapters require external service credentials and deployment configuration.
+## Configurazione e prossimi passi
+Vedi `docs/PROVIDERS.md`, `.env.example` e `ROADMAP.md`. Prima di attivare generazioni a pagamento servono provider selezionati, stima crediti/costi, consenso esplicito, quote, autenticazione e controlli anti-abuso.
