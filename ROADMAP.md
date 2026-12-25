@@ -8,14 +8,14 @@
 - [x] Selezione modello, aspect ratio, qualità, durata e upload reference UI
 - [x] Progetti e richieste salvati localmente
 - [x] Netlify Functions proxy foundation
-- [x] Pace AI Engine gateway for text tasks (OpenAI and compatible endpoints)
+- [x] Pace AI Engine gateway predisposto per GPT-OSS 20B su Groq
+- [x] Gateway server-side compatibile con uso da PC, tablet e smartphone
 - [x] Connect prompt improvement UI to Pace AI Engine
 
 ## Pace AI Engine — prossimi step
-- [ ] Configurare la chiave API in Netlify (mai nel frontend)
-- [ ] Aggiungere autenticazione, rate limit, quote e misurazione costi prima dell'apertura pubblica
-- [ ] Aggiungere selezione provider/modello e catalogo con prezzi e disponibilità aggiornati
-- [ ] Integrare provider immagini, video e audio tramite adapter specifici
+- [ ] Aggiungere GROQ_API_KEY alle variabili Netlify e verificare una risposta reale
+- [ ] Aggiungere autenticazione Supabase, rate limit per utente e protezione anti-abuso prima dell'apertura pubblica
+- [ ] Monitorare la quota gratuita condivisa Groq e mostrare un messaggio chiaro quando è esaurita
 - [ ] Aggiungere chat creativa persistente con cronologia e contesto progetto
 
 ## Backend e generazione reale — da completare
@@ -44,7 +44,7 @@
 - [ ] Testare OAuth, upload, revoca, quote, errori e privacy prima del rilascio
 
 ## Regola di prodotto
-Non mostrare mai una generazione come completata se il provider non ha restituito un asset reale. Non esporre chiavi API nel frontend. Ogni azione che può consumare crediti deve mostrare il costo e richiedere conferma.
+Non mostrare mai una generazione come completata se il provider non ha restituito un asset reale. Non esporre chiavi API nel frontend. Ogni azione che può consumare quote deve mostrare limiti, monitoraggio e protezione prima del rilascio pubblico.
 
 ## Stato
-L'interfaccia è una base visuale funzionante. I provider esterni e i servizi account/cloud non sono ancora configurati; la funzione server restituisce un errore esplicito finché non viene collegato un adapter reale.
+L'interfaccia è una base visuale funzionante. Il gateway testuale è predisposto per GPT-OSS 20B su Groq ma necessita della chiave segreta Netlify e di test end-to-end. Le funzioni media, account e cloud non sono ancora operative.
