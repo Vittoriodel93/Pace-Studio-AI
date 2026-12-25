@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Aperture, AudioLines, Bell, ChevronDown, ChevronRight, CircleHelp, Clapperboard,
-  Clock3, Command, Compass, Download, Film, FolderOpen, Grid2X2, Image as ImageIcon,
-  Layers3, Menu, Mic2, MoreHorizontal, Plus, Search, Settings2, Sparkles, Upload,
-  WandSparkles, X, Zap
+  Aperture, AudioLines, ArrowLeft, ArrowRight, Bell, Check, ChevronDown, Clapperboard,
+  Compass, Film, FolderOpen, Grid2X2, Home, Image as ImageIcon, Layers3, Mic2,
+  MoreHorizontal, Plus, Search, Settings, Sparkles, Upload, UserRound, WandSparkles,
+  X, Zap, Scissors, Languages, Captions, Expand, RefreshCw
 } from "lucide-react";
 
 type Mode = "image" | "video" | "audio";
-type Job = { id: string; mode: Mode; prompt: string; model: string; createdAt: string; status: "draft" | "waiting-provider" };
+type Tab = "Home" | "Esplora" | "Crea" | "Libreria" | "Profilo";
+type Job = { id: string; mode: Mode; prompt: string; model: string; createdAt: string; status: "waiting-provider" };
 type Project = { id: string; title: string; kind: string; updatedAt: string };
+type Tool = { id: string; title: string; subtitle: string; category: string; icon: typeof ImageIcon; mode: Mode; tone: string };
 
 const models: Record<Mode, { id: string; name: string; vendor: string; note: string }[]> = {
   image: [
@@ -28,6 +30,26 @@ const models: Record<Mode, { id: string; name: string; vendor: string; note: str
   ]
 };
 
+const tools: Tool[] = [
+  { id: "video", title: "Crea video", subtitle: "Da testo o immagine", category: "VIDEO", icon: Film, mode: "video", tone: "violet" },
+  { id: "image", title: "Image Studio", subtitle: "Crea e modifica immagini", category: "IMMAGINI", icon: ImageIcon, mode: "image", tone: "blue" },
+  { id: "edit", title: "Edit Studio", subtitle: "Modifica video con un prompt", category: "VIDEO", icon: Scissors, mode: "video", tone: "orange" },
+  { id: "swap", title: "Swap Studio", subtitle: "Cambia soggetti e mantieni il movimento", category: "VIDEO", icon: RefreshCw, mode: "video", tone: "pink" },
+  { id: "anime", title: "Anime Studio", subtitle: "Crea scene in stile anime", category: "STILI", icon: Sparkles, mode: "image", tone: "purple" },
+  { id: "upscale", title: "Upscale", subtitle: "Migliora immagini e video", category: "MIGLIORA", icon: Expand, mode: "image", tone: "cyan" },
+  { id: "dubbing", title: "Dubbing Studio", subtitle: "Doppiaggio e nuove voci", category: "AUDIO", icon: AudioLines, mode: "audio", tone: "green" },
+  { id: "tts", title: "Text to Speech", subtitle: "Trasforma testo in voce", category: "AUDIO", icon: Mic2, mode: "audio", tone: "gold" },
+  { id: "translate", title: "Traduci e lip-sync", subtitle: "Traduzione con sincronizzazione labiale", category: "AUDIO", icon: Languages, mode: "audio", tone: "blue" },
+  { id: "captions", title: "Sottotitoli", subtitle: "Aggiungi sottotitoli ai video", category: "VIDEO", icon: Captions, mode: "video", tone: "pink" }
+];
+
+const samples = [
+  { title: "Visioni cinematografiche", type: "VIDEO", tone: "sample-one", length: "0:12" },
+  { title: "Mondi immaginari", type: "IMMAGINE", tone: "sample-two", length: "" },
+  { title: "Storie in movimento", type: "VIDEO", tone: "sample-three", length: "0:08" },
+  { title: "Ritratti creativi", type: "IMMAGINE", tone: "sample-four", length: "" }
+];
+
 const initialProjects: Project[] = [
   { id: "p1", title: "Neon city — concept", kind: "Immagini", updatedAt: "Oggi" },
   { id: "p2", title: "Sicilia Shadows — teaser", kind: "Video", updatedAt: "Ieri" },
@@ -40,20 +62,21 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
+  const [tab, setTab] = useState<Tab>("Home");
   const [mode, setMode] = useState<Mode>("image");
+  const [activeTool, setActiveTool] = useState("image");
   const [prompt, setPrompt] = useState("");
   const [model, setModel] = useState(models.image[0].id);
   const [ratio, setRatio] = useState("16:9");
   const [quality, setQuality] = useState("Alta");
   const [duration, setDuration] = useState("5");
-  const [activeNav, setActiveNav] = useState("Crea");
   const [projects, setProjects] = useState<Project[]>(() => readStorage("pace-studio-projects", initialProjects));
   const [jobs, setJobs] = useState<Job[]>(() => readStorage("pace-studio-jobs", []));
-  const [notice, setNotice] = useState("Workspace pronto. Collega un provider per avviare le generazioni reali.");
+  const [notice, setNotice] = useState("");
   const [showModels, setShowModels] = useState(false);
-  const [showMobileNav, setShowMobileNav] = useState(false);
-  const [search, setSearch] = useState("");
   const [referenceName, setReferenceName] = useState("");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("Tutti");
 
   useEffect(() => { localStorage.setItem("pace-studio-projects", JSON.stringify(projects)); }, [projects]);
   useEffect(() => { localStorage.setItem("pace-studio-jobs", JSON.stringify(jobs)); }, [jobs]);
@@ -61,98 +84,78 @@ export default function App() {
   const selectedModel = useMemo(() => models[mode].find((item) => item.id === model) ?? models[mode][0], [mode, model]);
   const filteredProjects = projects.filter((project) => project.title.toLowerCase().includes(search.toLowerCase()));
 
-  function changeMode(next: Mode) {
-    setMode(next);
-    setModel(models[next][0].id);
-    setNotice("Modalità " + (next === "image" ? "immagine" : next === "video" ? "video" : "audio") + " selezionata.");
+  function openTool(tool: Tool) {
+    setActiveTool(tool.id);
+    setMode(tool.mode);
+    setModel(models[tool.mode][0].id);
+    setTab("Crea");
   }
 
   function createProject() {
     const title = window.prompt("Nome del nuovo progetto", "Nuovo progetto Pace");
     if (!title?.trim()) return;
     setProjects((current) => [{ id: crypto.randomUUID(), title: title.trim(), kind: "Progetto", updatedAt: "Adesso" }, ...current]);
-    setNotice("Progetto creato nel workspace locale.");
+    setNotice("Progetto creato nel workspace.");
   }
 
   function queueDraft() {
-    if (!prompt.trim()) { setNotice("Scrivi prima una descrizione per la creazione."); return; }
+    if (!prompt.trim()) { setNotice("Scrivi prima una descrizione."); return; }
     const job: Job = { id: crypto.randomUUID(), mode, prompt: prompt.trim(), model, createdAt: new Date().toISOString(), status: "waiting-provider" };
     setJobs((current) => [job, ...current]);
-    setNotice("Richiesta salvata. La generazione reale sarà disponibile dopo la configurazione del provider.");
+    setNotice("Bozza salvata. Collegheremo il provider per avviare la generazione reale.");
   }
 
   function handleUpload(file?: File) {
     if (!file) return;
     setReferenceName(file.name);
-    setNotice("File selezionato: " + file.name + ". Il caricamento cloud sarà attivato con lo storage.");
+    setNotice("File selezionato: " + file.name);
   }
 
-  const nav = [
-    { label: "Crea", icon: WandSparkles },
+  const nav: { label: Tab; icon: typeof Home }[] = [
+    { label: "Home", icon: Home },
     { label: "Esplora", icon: Compass },
-    { label: "Progetti", icon: FolderOpen },
-    { label: "Libreria", icon: Grid2X2 }
+    { label: "Crea", icon: Plus },
+    { label: "Libreria", icon: Grid2X2 },
+    { label: "Profilo", icon: UserRound }
   ];
 
-  return <div className="app-shell">
-    <aside className={"sidebar " + (showMobileNav ? "sidebar-open" : "")}>
-      <div className="brand-row">
-        <div className="brand-mark"><Aperture size={23} strokeWidth={2.2} /></div>
-        <div className="brand-name">pace<span>studio</span><small>AI CREATIVE WORKSPACE</small></div>
-        <button className="icon-btn mobile-close" onClick={() => setShowMobileNav(false)} aria-label="Chiudi menu"><X size={18}/></button>
-      </div>
-      <button className="workspace-switch"><div className="workspace-avatar">P</div><span><b>Personal workspace</b><small>Piano di lavoro</small></span><ChevronDown size={15}/></button>
-      <div className="side-label">WORKSPACE</div>
-      <nav className="main-nav">{nav.map((item) => <button key={item.label} className={activeNav === item.label ? "nav-item active" : "nav-item"} onClick={() => { setActiveNav(item.label); setShowMobileNav(false); }}><item.icon size={18}/>{item.label}{item.label === "Progetti" && <span className="nav-count">{projects.length}</span>}</button>)}</nav>
-      <div className="side-label recent-label">RECENTI <button className="tiny-icon" onClick={createProject}><Plus size={14}/></button></div>
-      <div className="recent-list">{projects.slice(0, 4).map((project) => <button key={project.id} className="recent-item" onClick={() => { setActiveNav("Progetti"); setNotice("Progetto selezionato: " + project.title); }}><span className="recent-dot"/><span>{project.title}</span></button>)}</div>
-      <div className="sidebar-bottom">
-        <div className="credits-card"><div className="credits-top"><Zap size={15}/><b>Crediti AI</b><span>—</span></div><div className="credits-value">Provider non collegato</div><div className="credits-track"><span/></div><small>Configura un motore AI per iniziare</small></div>
-        <button className="nav-item"><Settings2 size={18}/>Impostazioni</button>
-        <button className="profile-row"><div className="profile-avatar">VP</div><span><b>Vittorio Pace</b><small>Account personale</small></span><MoreHorizontal size={18}/></button>
-      </div>
-    </aside>
+  return <div className="studio-app">
+    <header className="app-header">
+      <button className="wordmark" onClick={() => setTab("Home")}><span className="logo-symbol"><Aperture size={21}/></span><span>pace<span className="wordmark-accent">studio</span><small>AI CREATIVE SPACE</small></span></button>
+      <div className="header-center"><span className="online-indicator"/> Il tuo spazio creativo</div>
+      <div className="header-actions"><button className="header-icon" aria-label="Cerca" onClick={() => setTab("Libreria")}><Search size={18}/></button><button className="header-icon" aria-label="Notifiche" onClick={() => setNotice("Non ci sono nuove notifiche.")}><Bell size={18}/></button><button className="account-chip" onClick={() => setTab("Profilo")}><span>VP</span><b>Vittorio</b><ChevronDown size={14}/></button></div>
+    </header>
 
-    <main className="main-area">
-      <header className="topbar">
-        <div className="top-left"><button className="icon-btn mobile-menu" onClick={() => setShowMobileNav(true)} aria-label="Apri menu"><Menu size={19}/></button><div className="breadcrumb">Workspace <ChevronRight size={14}/> <b>{activeNav}</b></div></div>
-        <div className="top-actions"><div className="search-box"><Search size={16}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cerca progetti..." /><kbd>⌘ K</kbd></div><button className="icon-btn" aria-label="Aiuto"><CircleHelp size={18}/></button><button className="icon-btn notification" aria-label="Notifiche"><Bell size={18}/><i/></button><div className="top-avatar">VP</div></div>
-      </header>
-
-      {activeNav === "Crea" ? <div className="content-wrap">
-        <section className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-line"/> IL TUO LABORATORIO CREATIVO</div><h1>Immagina. Crea. <span>Realizza.</span></h1><p>Un solo spazio per trasformare le tue idee in immagini, video e storie.</p></div><button className="outline-btn" onClick={createProject}><Plus size={16}/> Nuovo progetto</button></section>
-        <section className="studio-grid">
-          <div className="create-panel">
-            <div className="panel-heading"><div><span className="panel-kicker">CREATIVE STUDIO</span><h2>Cosa vuoi creare oggi?</h2></div><div className="live-pill"><span/> WORKSPACE</div></div>
-            <div className="mode-tabs">
-              <button className={mode === "image" ? "mode-tab selected" : "mode-tab"} onClick={() => changeMode("image")}><ImageIcon size={17}/> Immagine</button>
-              <button className={mode === "video" ? "mode-tab selected" : "mode-tab"} onClick={() => changeMode("video")}><Film size={17}/> Video</button>
-              <button className={mode === "audio" ? "mode-tab selected" : "mode-tab"} onClick={() => changeMode("audio")}><AudioLines size={17}/> Audio</button>
-            </div>
-            <div className="prompt-label"><span>DESCRIVI LA TUA IDEA</span><span className="optional">Sii creativo, i dettagli fanno la differenza</span></div>
-            <div className="prompt-wrap"><textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={mode === "image" ? "Un paesaggio siciliano al tramonto, luce cinematografica, dettagli realistici..." : mode === "video" ? "Una ripresa aerea cinematografica sopra la costa siciliana, mare turchese..." : "Una voce narrante calda e coinvolgente, in italiano..."} /><div className="prompt-footer"><span>{prompt.length} caratteri</span><button className="enhance-btn" onClick={() => setNotice("L'assistente prompt sarà collegato a un modello linguistico nella prossima fase.")}><Sparkles size={14}/> Migliora prompt</button></div></div>
-            <div className="settings-grid">
-              <div className="setting-field model-field"><label>MODELLO AI</label><button className="select-control model-select" onClick={() => setShowModels(!showModels)}><span className="model-glyph"><Sparkles size={15}/></span><span className="select-copy"><b>{selectedModel.name}</b><small>{selectedModel.vendor}</small></span><ChevronDown size={16}/></button>{showModels && <div className="model-menu">{models[mode].map((item) => <button key={item.id} onClick={() => { setModel(item.id); setShowModels(false); }}><span><b>{item.name}</b><small>{item.note} · {item.vendor}</small></span>{model === item.id && <span className="check-mark">✓</span>}</button>)}</div>}</div>
-              <div className="setting-field"><label>FORMATO</label><div className="select-wrap"><select value={ratio} onChange={(e) => setRatio(e.target.value)}><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option><option>3:2</option></select><ChevronDown size={14}/></div></div>
-              <div className="setting-field"><label>QUALITÀ</label><div className="select-wrap"><select value={quality} onChange={(e) => setQuality(e.target.value)}><option>Standard</option><option>Alta</option><option>Ultra</option></select><ChevronDown size={14}/></div></div>
-              {mode === "video" && <div className="setting-field"><label>DURATA</label><div className="select-wrap"><select value={duration} onChange={(e) => setDuration(e.target.value)}><option value="5">5 secondi</option><option value="10">10 secondi</option><option value="15">15 secondi</option></select><ChevronDown size={14}/></div></div>}
-            </div>
-            <div className="reference-row"><label className="upload-reference"><Upload size={15}/><span>{referenceName || "Aggiungi immagine di riferimento"}</span><input type="file" accept="image/*,video/*,audio/*" onChange={(e) => handleUpload(e.target.files?.[0])}/></label><span className="reference-hint">Opzionale · JPG, PNG, MP4</span></div>
-            <div className="generate-row"><div className="cost-hint"><Zap size={14}/><span>Il costo sarà mostrato prima dell'invio</span></div><button className="generate-btn" onClick={queueDraft}><WandSparkles size={17}/> Crea contenuto <span>→</span></button></div>
-          </div>
-          <aside className="right-rail">
-            <div className="rail-card inspiration-card"><div className="rail-title"><div><span className="panel-kicker">ISPIRAZIONE</span><h3>Esplora possibilità</h3></div><button className="tiny-icon"><MoreHorizontal size={17}/></button></div><div className="inspiration-art"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-core"><Aperture size={38}/></div><span className="art-star star-one">✦</span><span className="art-star star-two">✧</span><span className="art-star star-three">✦</span><div className="art-caption">YOUR IDEAS, REIMAGINED</div></div><p>Combina modelli e strumenti creativi per dare forma a nuove idee.</p><button className="text-link" onClick={() => { setActiveNav("Esplora"); setNotice("La galleria pubblica di ispirazione sarà aggiunta in una prossima fase."); }}>Scopri gli strumenti <ChevronRight size={15}/></button></div>
-            <div className="rail-card quick-card"><div className="rail-title"><div><span className="panel-kicker">IL TUO FLUSSO</span><h3>Un processo, tante possibilità</h3></div><Layers3 size={18} className="muted-icon"/></div><div className="workflow-steps"><div className="workflow-step"><span className="step-number">01</span><div><b>Scegli un modello</b><small>Trova il motore più adatto</small></div></div><div className="workflow-step"><span className="step-number">02</span><div><b>Descrivi la tua idea</b><small>Prompt, stile e riferimenti</small></div></div><div className="workflow-step"><span className="step-number">03</span><div><b>Genera e perfeziona</b><small>Organizza i risultati nel progetto</small></div></div></div></div>
-            <div className="status-card"><span className="status-icon"><Command size={16}/></span><div><b>Il tuo spazio creativo</b><small>Progetti e bozze vengono salvati in questo browser.</small></div></div>
-          </aside>
+    <main className="page-content">
+      {tab === "Home" && <div className="home-page">
+        <section className="hero-banner">
+          <div className="hero-copy"><div className="hero-kicker"><Sparkles size={13}/> PACE STUDIO AI</div><h1>Le tue idee.<br/><span>La tua creatività.</span></h1><p>Immagini, video e audio AI. Tutti gli strumenti creativi in un unico spazio.</p><button className="hero-button" onClick={() => setTab("Crea")}>Inizia a creare <ArrowRight size={16}/></button></div>
+          <div className="hero-visual"><div className="hero-glow"/><div className="hero-orbit orbit-a"/><div className="hero-orbit orbit-b"/><div className="hero-orbit orbit-c"/><div className="hero-logo"><Aperture size={66}/></div><span className="floating-tag tag-image"><ImageIcon size={14}/> IMAGE AI</span><span className="floating-tag tag-video"><Film size={14}/> VIDEO AI</span><span className="floating-tag tag-audio"><AudioLines size={14}/> AUDIO AI</span></div>
         </section>
 
-        <section className="bottom-section"><div className="section-heading"><div><span className="panel-kicker">CONTINUA DA DOVE ERI</span><h2>Progetti recenti</h2></div><button className="text-link" onClick={() => setActiveNav("Progetti")}>Tutti i progetti <ChevronRight size={15}/></button></div><div className="project-grid">{filteredProjects.slice(0,3).map((project, index) => <button className="project-card" key={project.id} onClick={() => setNotice("Hai selezionato: " + project.title)}><div className={"project-art art-" + index}><span className="project-art-icon">{index === 0 ? <Aperture size={30}/> : index === 1 ? <Clapperboard size={30}/> : <Layers3 size={30}/>}</span><span className="project-kind">{project.kind}</span></div><div className="project-meta"><div><b>{project.title}</b><small><Clock3 size={12}/> {project.updatedAt}</small></div><MoreHorizontal size={18}/></div></button>)}</div></section>
-        {jobs.length > 0 && <section className="jobs-section"><div className="section-heading"><div><span className="panel-kicker">ATTIVITÀ</span><h2>Richieste salvate</h2></div><span className="job-count">{jobs.length} bozze</span></div><div className="job-list">{jobs.slice(0,3).map((job) => <div className="job-row" key={job.id}><span className="job-mode">{job.mode === "image" ? <ImageIcon size={16}/> : job.mode === "video" ? <Film size={16}/> : <Mic2 size={16}/>}</span><div><b>{job.prompt}</b><small>{models[job.mode].find((item) => item.id === job.model)?.name} · {new Date(job.createdAt).toLocaleString("it-IT")}</small></div><span className="job-status">Provider da configurare</span></div>)}</div></section>}
-      </div> : <div className="content-wrap secondary-view"><div className="eyebrow"><span className="eyebrow-line"/> PACE STUDIO AI</div><h1>{activeNav}</h1><p className="secondary-intro">{activeNav === "Esplora" ? "Scopri strumenti, modelli e flussi creativi." : activeNav === "Progetti" ? "Tutti i tuoi progetti, raccolti in un unico spazio." : "I tuoi contenuti e file creativi."}</p>{activeNav === "Progetti" ? <div className="project-grid expanded">{projects.map((project, index) => <button className="project-card" key={project.id}><div className={"project-art art-" + (index % 3)}><span className="project-art-icon"><FolderOpen size={30}/></span><span className="project-kind">{project.kind}</span></div><div className="project-meta"><div><b>{project.title}</b><small><Clock3 size={12}/> {project.updatedAt}</small></div><MoreHorizontal size={18}/></div></button>)}<button className="new-project-card" onClick={createProject}><Plus size={24}/><b>Crea un progetto</b></button></div> : <div className="empty-state"><div className="empty-icon"><Aperture size={30}/></div><h2>In arrivo nel tuo studio</h2><p>Questa sezione sarà collegata alla libreria cloud e al catalogo dinamico dei modelli.</p><button className="outline-btn" onClick={() => setActiveNav("Crea")}>Torna a creare</button></div>}</div>}
+        <section className="section-block tools-block">
+          <div className="section-title-row"><div><span className="eyebrow">CREA CON L'AI</span><h2>I tuoi strumenti creativi</h2><p>Scegli uno studio e dai vita alla tua prossima idea.</p></div><button className="view-all" onClick={() => setTab("Esplora")}>Tutti gli strumenti <ArrowRight size={15}/></button></div>
+          <div className="tool-grid">{tools.slice(0,6).map((tool) => <button className="tool-card" key={tool.id} onClick={() => openTool(tool)}><span className={"tool-art " + tool.tone}><tool.icon size={25}/><span className="art-spark">✦</span></span><span className="tool-text"><small>{tool.category}</small><b>{tool.title}</b><span>{tool.subtitle}</span></span><ArrowRight className="tool-arrow" size={16}/></button>)}</div>
+        </section>
 
-      <footer className="footer"><span>© 2026 Pace Studio AI <i>•</i> Made for creators</span><span>Versione 0.1 · Foundation</span></footer>
+        <section className="section-block explore-block">
+          <div className="section-title-row"><div><span className="eyebrow">ISPIRAZIONE</span><h2>Esplora le creazioni</h2><p>Scopri idee e stili da cui partire.</p></div><button className="view-all" onClick={() => setTab("Esplora")}>Esplora tutto <ArrowRight size={15}/></button></div>
+          <div className="sample-grid">{samples.slice(0,3).map((sample) => <button className="sample-card" key={sample.title} onClick={() => { setTab("Esplora"); setNotice("Galleria di ispirazione: " + sample.title); }}><div className={"sample-art " + sample.tone}><span className="sample-mark"><Aperture size={30}/></span>{sample.length && <span className="sample-duration">{sample.length}</span>}<span className="sample-type">{sample.type}</span></div><b>{sample.title}</b></button>)}</div>
+        </section>
+
+        <section className="section-block projects-block"><div className="section-title-row"><div><span className="eyebrow">IL TUO LAVORO</span><h2>Progetti recenti</h2></div><button className="view-all" onClick={() => setTab("Libreria")}>Apri libreria <ArrowRight size={15}/></button></div><div className="recent-projects">{projects.slice(0,3).map((project,index) => <button className="recent-project" key={project.id} onClick={() => { setTab("Libreria"); setNotice("Progetto: " + project.title); }}><span className={"project-thumb project-" + index}>{index === 0 ? <Aperture size={23}/> : index === 1 ? <Clapperboard size={23}/> : <Layers3 size={23}/>}</span><span><b>{project.title}</b><small>{project.kind} · {project.updatedAt}</small></span><MoreHorizontal size={18}/></button>)}<button className="add-project" onClick={createProject}><Plus size={19}/><span>Nuovo progetto</span></button></div></section>
+      </div>}
+
+      {tab === "Esplora" && <div className="subpage"><div className="page-heading"><span className="eyebrow">SCOPRI E ISPIRATI</span><h1>Esplora</h1><p>Strumenti creativi, modelli e idee per i tuoi prossimi contenuti.</p></div><div className="explore-feature"><div><span className="eyebrow">PACE CREATIVE TOOLS</span><h2>Un mondo di possibilità.</h2><p>Dal primo prompt al contenuto finale: scegli lo strumento giusto per ogni progetto.</p><button className="hero-button" onClick={() => setTab("Crea")}>Crea qualcosa <ArrowRight size={15}/></button></div><div className="feature-symbol"><Aperture size={82}/></div></div><div className="section-title-row explore-tools-heading"><div><h2>Tutti gli strumenti</h2><p>Seleziona uno studio per iniziare.</p></div></div><div className="tool-grid all-tools">{tools.map((tool) => <button className="tool-card" key={tool.id} onClick={() => openTool(tool)}><span className={"tool-art " + tool.tone}><tool.icon size={25}/></span><span className="tool-text"><small>{tool.category}</small><b>{tool.title}</b><span>{tool.subtitle}</span></span><ArrowRight className="tool-arrow" size={16}/></button>)}</div><div className="section-title-row gallery-heading"><div><h2>Idee dalla community</h2><p>Esempi visivi e ispirazione per i tuoi progetti.</p></div></div><div className="sample-grid">{samples.map((sample) => <button className="sample-card" key={sample.title}><div className={"sample-art " + sample.tone}><span className="sample-mark"><Aperture size={30}/></span><span className="sample-type">{sample.type}</span></div><b>{sample.title}</b></button>)}</div></div>}
+
+      {tab === "Crea" && <div className="subpage create-page"><button className="back-link" onClick={() => setTab("Home")}><ArrowLeft size={15}/> Torna alla Home</button><div className="page-heading"><span className="eyebrow">CREATIVE STUDIO</span><h1>{tools.find((item) => item.id === activeTool)?.title ?? "Crea contenuto"}</h1><p>Descrivi quello che immagini. Scegli il modello e prepara la tua creazione.</p></div><div className="creator-layout"><section className="creator-panel"><div className="mode-switch"><button className={mode === "image" ? "selected" : ""} onClick={() => {setMode("image");setModel(models.image[0].id);setActiveTool("image");}}><ImageIcon size={16}/> Immagine</button><button className={mode === "video" ? "selected" : ""} onClick={() => {setMode("video");setModel(models.video[0].id);setActiveTool("video");}}><Film size={16}/> Video</button><button className={mode === "audio" ? "selected" : ""} onClick={() => {setMode("audio");setModel(models.audio[0].id);setActiveTool("tts");}}><AudioLines size={16}/> Audio</button></div><label className="field-label">DESCRIVI LA TUA IDEA</label><textarea className="main-prompt" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={mode === "image" ? "Descrivi l'immagine che vuoi creare..." : mode === "video" ? "Descrivi la scena, il movimento e lo stile del video..." : "Scrivi il testo o descrivi la voce che vuoi ottenere..."}/><div className="prompt-bottom"><span>{prompt.length} caratteri</span><button onClick={() => setNotice("Il miglioramento prompt AI sarà collegato nella prossima fase.")}><Sparkles size={14}/> Migliora prompt</button></div><div className="creator-settings"><div className="field-group model-group"><label className="field-label">MODELLO AI</label><button className="model-picker" onClick={() => setShowModels(!showModels)}><span><Sparkles size={16}/></span><b>{selectedModel.name}<small>{selectedModel.vendor}</small></b><ChevronDown size={15}/></button>{showModels && <div className="model-options">{models[mode].map((item) => <button key={item.id} onClick={() => {setModel(item.id);setShowModels(false);}}><span><b>{item.name}</b><small>{item.note} · {item.vendor}</small></span>{model === item.id && <Check size={16}/>}</button>)}</div>}</div><div className="field-group"><label className="field-label">FORMATO</label><select value={ratio} onChange={(e) => setRatio(e.target.value)}><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option><option>3:2</option></select></div><div className="field-group"><label className="field-label">QUALITÀ</label><select value={quality} onChange={(e) => setQuality(e.target.value)}><option>Standard</option><option>Alta</option><option>Ultra</option></select></div>{mode === "video" && <div className="field-group"><label className="field-label">DURATA</label><select value={duration} onChange={(e) => setDuration(e.target.value)}><option value="5">5 secondi</option><option value="10">10 secondi</option><option value="15">15 secondi</option></select></div>}</div><label className="reference-upload"><Upload size={16}/><span>{referenceName || "Carica un file di riferimento"}</span><input type="file" accept="image/*,video/*,audio/*" onChange={(e) => handleUpload(e.target.files?.[0])}/></label><div className="creator-submit"><span><Zap size={14}/> Il costo sarà mostrato prima dell'invio</span><button className="hero-button" onClick={queueDraft}><WandSparkles size={16}/> Genera contenuto</button></div></section><aside className="creator-aside"><div className="aside-preview"><div className="preview-orbit"><Aperture size={54}/></div><span>IL TUO PROSSIMO PROGETTO</span><p>La creatività inizia da una semplice idea.</p></div><div className="aside-note"><Sparkles size={17}/><div><b>Un solo spazio, tanti modelli</b><small>Potrai scegliere tra diversi motori AI e strumenti specializzati.</small></div></div></aside></div>{jobs.length > 0 && <section className="section-block"><div className="section-title-row"><div><h2>Le tue richieste</h2></div></div>{jobs.slice(0,4).map((job) => <div className="job-item" key={job.id}><span>{job.mode === "image" ? <ImageIcon size={16}/> : job.mode === "video" ? <Film size={16}/> : <Mic2 size={16}/>}</span><div><b>{job.prompt}</b><small>{models[job.mode].find((item) => item.id === job.model)?.name} · {new Date(job.createdAt).toLocaleString("it-IT")}</small></div><em>Provider da configurare</em></div>)}</section>}</div>}
+
+      {tab === "Libreria" && <div className="subpage"><div className="page-heading"><span className="eyebrow">IL TUO SPAZIO</span><h1>Libreria</h1><p>Progetti, contenuti e creazioni salvate.</p></div><div className="library-toolbar"><div className="library-search"><Search size={16}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cerca nella libreria..."/></div><button className="new-library-button" onClick={createProject}><Plus size={16}/> Nuovo progetto</button></div><div className="filter-pills">{["Tutti","Immagini","Video","Progetto"].map((item) => <button className={filter === item ? "active" : ""} key={item} onClick={() => setFilter(item)}>{item}</button>)}</div><div className="library-grid">{filteredProjects.filter((item) => filter === "Tutti" || item.kind === filter).map((project,index) => <button className="library-card" key={project.id}><div className={"library-art project-" + (index % 3)}><FolderOpen size={29}/><span>{project.kind}</span></div><b>{project.title}</b><small>{project.updatedAt}</small></button>)}{filteredProjects.length === 0 && <div className="empty-library">Nessun progetto trovato.</div>}</div><div className="library-info"><FolderOpen size={18}/><span>I tuoi progetti vengono salvati in questo browser. La sincronizzazione cloud sarà aggiunta in una fase successiva.</span></div></div>}
+
+      {tab === "Profilo" && <div className="subpage profile-page"><div className="page-heading"><span className="eyebrow">IL TUO ACCOUNT</span><h1>Profilo</h1><p>Gestisci il tuo spazio creativo Pace.</p></div><div className="profile-card"><div className="profile-avatar-large">VP</div><div><h2>Vittorio Pace</h2><p>Account personale</p><span className="profile-status"><span/> Workspace attivo</span></div><button className="profile-edit" onClick={() => setNotice("Le impostazioni account saranno disponibili con il sistema di autenticazione.")}>Modifica profilo</button></div><div className="profile-menu"><button onClick={() => setNotice("Le impostazioni saranno attivate nella prossima fase.")}><Settings size={18}/><span><b>Impostazioni</b><small>Preferenze e account</small></span><ArrowRight size={16}/></button><button onClick={() => setTab("Libreria")}><FolderOpen size={18}/><span><b>I miei progetti</b><small>{projects.length} progetti salvati</small></span><ArrowRight size={16}/></button><button onClick={() => setNotice("Crediti AI: provider non ancora collegato.")}><Zap size={18}/><span><b>Crediti AI</b><small>Provider non collegato</small></span><ArrowRight size={16}/></button></div><div className="profile-footer">Pace Studio AI · Versione 0.2</div></div>}
     </main>
+
+    <nav className="bottom-nav">{nav.map((item) => <button key={item.label} className={tab === item.label ? "active" : ""} onClick={() => {setTab(item.label);setShowModels(false);}}><span className={item.label === "Crea" ? "nav-create-icon" : ""}><item.icon size={item.label === "Crea" ? 22 : 19}/></span><small>{item.label}</small></button>)}</nav>
     {notice && <div className="toast"><span className="toast-dot"/>{notice}<button onClick={() => setNotice("")} aria-label="Chiudi"><X size={14}/></button></div>}
   </div>;
 }
