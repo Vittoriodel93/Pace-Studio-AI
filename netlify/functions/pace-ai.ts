@@ -38,16 +38,17 @@ export const handler: Handler = async (event) => {
     return json(400, { error: "INVALID_REQUEST", message: "Tipo di richiesta non supportato." });
   }
 
-  // OpenAI and compatible providers are selected server-side. No API key reaches the browser.
-  const apiKey = process.env.PACE_AI_API_KEY || process.env.OPENAI_API_KEY;
-  const baseUrl = (process.env.PACE_AI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
-  const model = process.env.PACE_AI_MODEL || "gpt-4o-mini";
-  const providerName = process.env.PACE_AI_PROVIDER || (baseUrl.includes("api.openai.com") ? "OpenAI" : "Provider compatibile OpenAI");
+  // One hosted model for every device: no local download or device-side inference.
+  // Secrets stay in Netlify environment variables and never reach the browser.
+  const apiKey = process.env.GROQ_API_KEY || process.env.PACE_AI_API_KEY;
+  const baseUrl = (process.env.PACE_AI_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/+$/, "");
+  const model = process.env.PACE_AI_MODEL || "openai/gpt-oss-20b";
+  const providerName = process.env.PACE_AI_PROVIDER || (baseUrl.includes("groq.com") ? "Groq · GPT-OSS 20B" : "Pace AI Engine");
 
   if (!apiKey) {
     return json(503, {
       error: "PACE_AI_NOT_CONFIGURED",
-      message: "Pace AI Engine non è ancora collegato. Configura PACE_AI_API_KEY nelle variabili ambiente di Netlify."
+      message: "Pace AI Engine è pronto ma non ancora attivo. Aggiungi GROQ_API_KEY nelle variabili ambiente di Netlify."
     });
   }
 
@@ -63,24 +64,31 @@ export const handler: Handler = async (event) => {
         model,
         messages: [{ role: "system", content: systemPrompt }, { role: "user", content: prompt }],
         temperature: 0.7,
-        max_tokens: 1200
+        max_completion_tokens: 1200
       }),
       signal: AbortSignal.timeout(45000)
     });
 
     const result = await upstream.json().catch(() => ({})) as {
-      choices?: { message?: { content?: string } }[];
+      choices?: { message?: { content?: string | { type?: string; text?: string }[] } }[];
       error?: { message?: string };
     };
     if (!upstream.ok) {
       return json(upstream.status === 429 ? 429 : 502, {
-        error: "PROVIDER_REQUEST_FAILED",
-        message: result.error?.message || "Il provider AI non ha accettato la richiesta."
+        error: upstream.status === 429 ? "PROVIDER_RATE_LIMIT" : "PROVIDER_REQUEST_FAILED",
+        message: upstream.status === 429
+          ? "Il modello ha raggiunto temporaneamente il limite gratuito. Riprova più tardi."
+          : result.error?.message || "Il provider AI non ha accettato la richiesta."
       });
     }
 
-    const text = result.choices?.[0]?.message?.content;
-    if (typeof text !== "string" || !text.trim()) {
+    const content = result.choices?.[0]?.message?.content;
+    const text = typeof content === "string"
+      ? content
+      : Array.isArray(content)
+        ? content.map(part => part.text || "").join("")
+        : "";
+    if (!text.trim()) {
       return json(502, { error: "EMPTY_PROVIDER_RESPONSE", message: "Il provider non ha restituito una risposta utilizzabile." });
     }
 
