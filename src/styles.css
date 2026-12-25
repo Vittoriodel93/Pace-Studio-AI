@@ -40,3 +40,64 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}
 .sample-play{position:absolute;z-index:2;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #ffffff44;border-radius:20px;background:#0b0b10a8;color:#fff;font-size:8px;letter-spacing:.7px}
 .sample-media .sample-type{right:10px;bottom:10px}
 @media(max-width:560px){.sample-media{height:112px}}
+
+
+/* Pace Studio — vivid creative atmosphere */
+:root{color-scheme:dark;scroll-behavior:smooth}
+body{background:#090910}
+.studio-app{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 8% 8%,#30205a55 0,transparent 34%),radial-gradient(ellipse at 92% 20%,#123c4d44 0,transparent 32%),radial-gradient(ellipse at 48% 78%,#3b1e4b22 0,transparent 42%),#090910}
+.studio-app:before,.studio-app:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(75px);opacity:.2;animation:paceFloat 18s ease-in-out infinite alternate}
+.studio-app:before{width:320px;height:320px;top:15%;left:-190px;background:#8b55ff}
+.studio-app:after{width:280px;height:280px;right:-170px;top:52%;background:#20b8c5;animation-delay:-8s}
+@keyframes paceFloat{from{transform:translate3d(0,-18px,0) scale(.9)}to{transform:translate3d(45px,36px,0) scale(1.16)}}
+.app-header{border-bottom-color:#393047;background:#0d0b16df;box-shadow:0 8px 35px #0003}
+.logo-symbol{background:linear-gradient(135deg,#bd76ff 0%,#7758ff 48%,#28c5d5 100%);box-shadow:0 5px 25px #9461ff66}
+.wordmark-accent{background:linear-gradient(90deg,#c59aff,#72dce5);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-banner{border:1px solid #8e6bd65c;background:radial-gradient(ellipse at 78% 45%,#8d4edc88 0,transparent 39%),radial-gradient(ellipse at 95% 95%,#1d9eae66 0,transparent 42%),linear-gradient(112deg,#171329 0%,#282044 45%,#172b3b 100%);box-shadow:0 20px 70px #0005,inset 0 1px #ffffff18}
+.hero-banner:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,#ffffff08 48%,transparent 72%);transform:translateX(-100%);animation:paceShimmer 9s ease-in-out infinite}
+@keyframes paceShimmer{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.hero-kicker{color:#d9bdff}
+.hero-copy h1 span{background:linear-gradient(90deg,#d0a6ff,#9d8aff 48%,#77e2e4);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-button{background:linear-gradient(105deg,#a65dff,#7659ff 52%,#2bbac7);box-shadow:0 7px 25px #8b5cff55;transition:transform .2s,filter .2s,box-shadow .2s}
+.hero-button:hover{box-shadow:0 10px 32px #8b5cff77;filter:brightness(1.13)}
+.hero-logo{background:linear-gradient(145deg,#c28aff,#7959f3 54%,#2dbdcb);box-shadow:0 0 70px #a17ce799,inset 0 1px 15px #fff5}
+.hero-orbit{border-color:#e4d3ff55}
+.floating-tag{border-color:#ffffff36;background:linear-gradient(120deg,#211934df,#142b35df);box-shadow:0 8px 30px #0005}
+.tag-image{color:#e0c4ff}.tag-video{color:#9debf0}.tag-audio{color:#ffd39d}
+.eyebrow{color:#c09aff}
+.section-title-row h2{color:#f8f5ff}
+.view-all{color:#c5a5ff}
+.tool-card{border-color:#373047;background:linear-gradient(135deg,#1d1928,#141923 72%,#151c25);box-shadow:0 7px 24px #0002}
+.tool-card:hover{border-color:#9c75e8;box-shadow:0 12px 32px #7c54c533,0 0 0 1px #a17be433;transform:translateY(-3px)}
+.tool-art{box-shadow:inset 0 1px #ffffff35,0 5px 18px #0003}
+.tool-art.violet{background:linear-gradient(140deg,#bb6bff,#6948d7 55%,#33275b)}
+.tool-art.blue{background:linear-gradient(140deg,#58aaff,#326bd0 55%,#24385f)}
+.tool-art.orange{background:linear-gradient(140deg,#ffad69,#d66b55 55%,#65364c)}
+.tool-art.pink{background:linear-gradient(140deg,#ff83c5,#b84fa2 55%,#542c68)}
+.tool-art.purple{background:linear-gradient(140deg,#d08cff,#8852df 55%,#452b72)}
+.tool-art.cyan{background:linear-gradient(140deg,#65e1df,#269ba9 55%,#205568)}
+.tool-art.green{background:linear-gradient(140deg,#79dfa9,#329b83 55%,#24534f)}
+.tool-art.gold{background:linear-gradient(140deg,#ffe08a,#d69b45 55%,#765033)}
+.tool-text small{color:#c4a4ff}
+.sample-art{border-color:#514263;box-shadow:0 8px 24px #0003}
+.sample-card:hover .sample-art{border-color:#b08cff;box-shadow:0 10px 30px #8a5ee744}
+.sample-card>b{color:#eee9f8}
+.projects-block .recent-project,.projects-block .add-project{border-color:#373047;background:linear-gradient(120deg,#1c1926,#141923)}
+.project-thumb{background:linear-gradient(140deg,#c17aff,#634ad0 60%,#273b75)}
+.project-thumb.project-1{background:linear-gradient(140deg,#ffae73,#d35f67 60%,#693b68)}
+.project-thumb.project-2{background:linear-gradient(140deg,#65dfe0,#347fa7 60%,#27456f)}
+.bottom-nav{border-top-color:#383047;background:#100e18ed;box-shadow:0 -10px 35px #0004}
+.bottom-nav button.active{color:#d4b8ff}
+.bottom-nav button.active>span:not(.nav-create-icon){background:linear-gradient(145deg,#39265a,#1e3944)}
+.bottom-nav .nav-create-icon{background:linear-gradient(145deg,#c17aff,#7655f5 55%,#28b9c9);box-shadow:0 4px 24px #9a5cff88}
+.explore-feature{border-color:#805dbb;background:radial-gradient(ellipse at 78% 38%,#9a50d277,transparent 42%),radial-gradient(ellipse at 100% 100%,#1d9eae66,transparent 43%),linear-gradient(110deg,#20172f,#24203f 55%,#172c38)}
+.feature-symbol{background:linear-gradient(145deg,#cb8cff,#8059eb 58%,#28b8c5);box-shadow:0 0 55px #a17ce877}
+.creator-panel,.creator-aside>div{border-color:#40344f;background:linear-gradient(145deg,#201b2b,#141720)}
+.mode-switch button.selected{border-color:#8d6ac4;background:linear-gradient(110deg,#39234f,#203945);color:#eadbff}
+.main-prompt:focus{border-color:#b28aff;box-shadow:0 0 0 3px #a778ff2b}
+.preview-orbit{background:linear-gradient(145deg,#c17aff,#7654e7 60%,#29b8c7);box-shadow:0 0 48px #a17ae888}
+.profile-card{border-color:#58416d;background:radial-gradient(ellipse at 10% 10%,#7847a955,transparent 60%),linear-gradient(120deg,#211c30,#171d27)}
+.profile-avatar-large{background:linear-gradient(145deg,#c17aff,#7654e7 60%,#29b8c7);box-shadow:0 5px 22px #8d5be755}
+.new-library-button,.profile-edit{border-color:#75569a;background:linear-gradient(110deg,#342344,#20343d);color:#e3d5ff}
+.filter-pills button.active{border-color:#a27ad5;background:linear-gradient(110deg,#3b2854,#213c45);color:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
