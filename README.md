@@ -11,9 +11,10 @@ Pace Studio AI prende ispirazione dalla struttura dei creative workspace moderni
 - Composer per immagine/video/audio con modello, formato, qualità, durata e file di riferimento.
 - Libreria e progetti locali, profilo e navigazione mobile.
 - Netlify Functions come livello server per collegare provider senza esporre chiavi nel browser.
+- Roadmap YouTube Studio: collegamento canale Google, preparazione metadati e pubblicazione con upload riprendibile (integrazione ancora da configurare).
 
 ## Stato reale delle funzioni
-La UI e le anteprime sono presenti. Le anteprime video sono contenuti dimostrativi pubblici, non generazioni Pace. La generazione AI reale, gli account, i crediti, l'archiviazione cloud, il feed dinamico e le funzioni avanzate richiedono provider/API, credenziali server e database. Il backend risponde esplicitamente con provider non configurato: non simula file generati.
+La UI e le anteprime sono presenti. Le anteprime video sono contenuti dimostrativi pubblici, non generazioni Pace. La generazione AI reale, gli account, i crediti, l'archiviazione cloud, la pubblicazione YouTube, il feed dinamico e le funzioni avanzate richiedono provider/API, credenziali server e database. La pubblicazione YouTube è specificata in `docs/YOUTUBE_PUBLISHING.md`, ma non è ancora operativa. Il backend risponde esplicitamente con provider non configurato: non simula file generati.
 
 ## Stack e deploy
 - React 18, TypeScript, Vite.
