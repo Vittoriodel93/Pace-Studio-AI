@@ -22,6 +22,18 @@
 - [ ] Pagina impostazioni, account, privacy e gestione API
 - [ ] Feed Explore dinamico, template duplicabili e condivisione progetti
 
+## YouTube Studio — pubblicazione video
+- [ ] Configurare progetto Google Cloud e YouTube Data API v3
+- [ ] Implementare OAuth 2.0 server-side con scope minimo youtube.upload
+- [ ] Collegare/disconnettere il canale e mostrare il canale autorizzato
+- [ ] Conservare refresh token cifrati lato server e associati all'utente
+- [ ] Creare schermata Pubblica su YouTube con titolo, descrizione, tag, categoria, miniatura e privacy
+- [ ] Implementare upload resumable con avanzamento, retry e ripresa
+- [ ] Salvare ID/link YouTube e verificare lo stato di elaborazione
+- [ ] Richiedere conferma esplicita prima di ogni pubblicazione pubblica
+- [ ] Integrare il flusso con gli asset generati dai provider video reali
+- [ ] Testare OAuth, upload, revoca, quote, errori e privacy prima del rilascio
+
 ## Regola di prodotto
 Non mostrare mai una generazione come completata se il provider non ha restituito un asset reale. Non esporre chiavi API nel frontend. Ogni azione che può consumare crediti deve mostrare il costo e richiedere conferma.
 
