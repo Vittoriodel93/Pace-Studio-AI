@@ -51,7 +51,11 @@ const samples = [
   { title: "Cinematic journey", type: "VIDEO", tone: "sample-one", length: "VIDEO PREVIEW", media: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=900&q=85" },
   { title: "Mondi immaginari", type: "IMMAGINE", tone: "sample-two", length: "", media: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900&q=85" },
   { title: "Creative motion", type: "VIDEO", tone: "sample-three", length: "VIDEO PREVIEW", media: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", poster: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=900&q=85" },
-  { title: "Ritratti creativi", type: "IMMAGINE", tone: "sample-four", length: "", media: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&q=85" }
+  { title: "Ritratti creativi", type: "IMMAGINE", tone: "sample-four", length: "", media: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&q=85" },
+  { title: "Future worlds", type: "IMMAGINE", tone: "sample-five", length: "", media: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1100&q=88" },
+  { title: "Action stories", type: "VIDEO", tone: "sample-six", length: "VIDEO PREVIEW", media: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", poster: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=85" },
+  { title: "Design in movimento", type: "VIDEO", tone: "sample-seven", length: "VIDEO PREVIEW", media: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4", poster: "https://images.unsplash.com/photo-1550744769-7d2c7a6a7c7a?w=900&q=85" },
+  { title: "Visual inspiration", type: "IMMAGINE", tone: "sample-eight", length: "", media: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1100&q=88" }
 ];
 
 const initialProjects: Project[] = [
@@ -144,7 +148,7 @@ export default function App() {
 
         <section className="section-block explore-block">
           <div className="section-title-row"><div><span className="eyebrow">ISPIRAZIONE</span><h2>Esplora le creazioni</h2><p>Scopri video, immagini e workflow da cui partire.</p></div><button className="view-all" onClick={() => setTab("Esplora")}>Esplora tutto <ArrowRight size={15}/></button></div>
-          <div className="sample-grid">{samples.slice(0,3).map((sample) => <button className="sample-card" key={sample.title} onClick={() => { setMode(sample.type === "VIDEO" ? "video" : "image"); setActiveTool(sample.type === "VIDEO" ? "video" : "image"); setTab("Crea"); }}><div className="sample-art sample-media">
+          <div className="sample-grid">{samples.slice(0,4).map((sample) => <button className="sample-card" key={sample.title} onClick={() => { setMode(sample.type === "VIDEO" ? "video" : "image"); setActiveTool(sample.type === "VIDEO" ? "video" : "image"); setTab("Crea"); }}><div className="sample-art sample-media">
         {sample.type === "VIDEO" ? <video src={sample.media} poster={sample.poster} muted loop playsInline autoPlay preload="none"/> : <img src={sample.media} alt={sample.title} loading="lazy"/>}
         {sample.type === "VIDEO" && <span className="sample-play"><Film size={15}/> VIDEO</span>}
         <span className="sample-type">{sample.type}</span>
