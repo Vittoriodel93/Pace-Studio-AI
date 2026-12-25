@@ -8,6 +8,15 @@
 - [x] Selezione modello, aspect ratio, qualità, durata e upload reference UI
 - [x] Progetti e richieste salvati localmente
 - [x] Netlify Functions proxy foundation
+- [x] Pace AI Engine gateway for text tasks (OpenAI and compatible endpoints)
+- [x] Connect prompt improvement UI to Pace AI Engine
+
+## Pace AI Engine — prossimi step
+- [ ] Configurare la chiave API in Netlify (mai nel frontend)
+- [ ] Aggiungere autenticazione, rate limit, quote e misurazione costi prima dell'apertura pubblica
+- [ ] Aggiungere selezione provider/modello e catalogo con prezzi e disponibilità aggiornati
+- [ ] Integrare provider immagini, video e audio tramite adapter specifici
+- [ ] Aggiungere chat creativa persistente con cronologia e contesto progetto
 
 ## Backend e generazione reale — da completare
 - [ ] Scegliere e collegare provider immagini (API key Netlify)
