@@ -11,6 +11,23 @@ Pace Studio uses a provider-neutral job contract. The browser must never call mo
 5. The client polls or subscribes to status updates.
 6. Completed assets are copied to controlled storage and attached to a project.
 
+## Pace AI Engine — first gateway
+
+The first server-side gateway is `netlify/functions/pace-ai.ts`. It currently supports text tasks (prompt improvement and a basic assistant request) through the OpenAI Chat Completions-compatible API. The browser calls only the Pace endpoint; vendor credentials remain on the server.
+
+Configure these Netlify environment variables:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `PACE_AI_API_KEY` | Yes | Provider API key (or use `OPENAI_API_KEY`) |
+| `PACE_AI_BASE_URL` | No | API base URL; defaults to `https://api.openai.com/v1` |
+| `PACE_AI_MODEL` | No | Model ID; defaults to `gpt-4o-mini` |
+| `PACE_AI_PROVIDER` | No | Display name for the selected provider |
+
+This makes OpenAI the initial default, while allowing another OpenAI-compatible API endpoint to be selected without changing the frontend. The default model is an API model, not the user's ChatGPT subscription. API access and billing are separate from ChatGPT plans. A provider is not free just because its model is open-weight; hosting/inference may still cost money.
+
+**Launch safety gate:** before exposing a paid provider to public users, add user authentication, per-user rate limits/quotas, usage metering, cost estimates and abuse protection. Do not publish a real API key in the repository or any `VITE_*` variable. The gateway currently limits input size and request duration but is not a complete public multi-user billing system.
+
 ## Initial provider candidates
 
 - Fal.ai: broad image/video model catalogue and asynchronous jobs.
